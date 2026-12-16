@@ -1,0 +1,30 @@
+{
+  "name": "pulselens",
+  "private": true,
+  "version": "0.1.2",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "version:sync": "node scripts/version.mjs",
+    "version:check": "node scripts/version.mjs",
+    "prebuild": "npm run version:check",
+    "app": "npm run version:check && tauri dev",
+    "package": "npm test && npm run version:check && tauri build",
+    "test": "node --test scripts/*.test.mjs",
+    "release:check": "npm run version:check && npm test && npm run build",
+    "restore": "node scripts/restore.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "run": "npm run app"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.8.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "@tauri-apps/cli": "^2.8.4"
+  }
+}
