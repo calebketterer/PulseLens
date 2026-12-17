@@ -1,6 +1,6 @@
 [package]
 name = "pulselens"
-version = "0.1.6"
+version = "0.1.8"
 description = "Cross-platform system performance monitor"
 authors = ["PulseLens contributors"]
 edition = "2021"
