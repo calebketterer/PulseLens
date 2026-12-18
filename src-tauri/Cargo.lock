@@ -2406,7 +2406,7 @@ dependencies = [
 
 [[package]]
 name = "pulselens"
-version = "0.1.8"
+version = "0.1.10"
 dependencies = [
  "serde",
  "serde_json",

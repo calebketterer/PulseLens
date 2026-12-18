@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {PlaybackClock,trimHistory,visibleSegments,interpolate} from '../src/motion.ts';
+import {PlaybackClock,playbackDelay,scrollAnchor,scrollOffset,trimHistory,visibleSegments,interpolate} from '../src/motion.ts';
 
 test('retains one sample before the graph retention boundary',()=>{
  const samples=[0,1000,2000,3000,4000].map(t=>({t,value:t/100}));
@@ -26,13 +26,43 @@ test('interpolation stays between measured values, does not invent missing readi
  assert.equal(interpolate(data,-1,p=>p.v,2500),null);
  assert.equal(interpolate([{t:0,v:2},{t:4000,v:90}],2000,p=>p.v,2500),2);
 });
-test('playback scrolls continuously and never moves ahead of a sample or backwards on rate changes',()=>{
- const clock=new PlaybackClock();let previous=clock.advance(1500,1000,1200,0);assert.equal(previous,300);
- for(let now=1533;now<=5000;now+=33){const latest=Math.floor(now/1000)*1000;const current=clock.advance(now,latest,now<3000?1200:2300,0);assert.ok(current>=previous);assert.ok(current<=latest);previous=current}
+test('viewport advances continuously at 1s delay, even when samples arrive late',()=>{
+ const clock=new PlaybackClock();let previous=clock.advance(5000,playbackDelay(1000));
+ assert.equal(previous,4000);
+ for(let now=5010;now<=12000;now+=10){
+  const cursor=clock.advance(now,playbackDelay(1000));
+  assert.equal(cursor-previous,10);assert.equal(now-cursor,1000);previous=cursor;
+ }
+ assert.equal(playbackDelay(250),750);assert.equal(playbackDelay(500),1000);assert.equal(playbackDelay(2000),1000);
+});
+test('late data does not invent a graph segment beyond the last measurement',()=>{
+ const points=[{t:1000,v:5},{t:2000,v:9},{t:3000,v:20}];
+ const clock=new PlaybackClock();const end=clock.advance(4600,1000);
+ assert.equal(end,3600);
+ const segments=visibleSegments(points,0,end,2500,p=>p.v);
+ assert.equal(segments.at(-1).at(-1).t,3000);
 });
 
-test('buffered playback avoids waiting for regularly arriving samples',async()=>{
- const {playbackDelay}=await import('../src/motion.ts');const clock=new PlaybackClock();let previous=0;
- for(let now=5000;now<=12000;now+=10){const latest=Math.floor(now/1000)*1000;const cursor=clock.advance(now,latest,playbackDelay(1000,1000),0);assert.ok(cursor<latest);assert.ok(cursor>previous);previous=cursor;}
- assert.equal(playbackDelay(1000,1000),1230);
+test('500ms sampling has headroom for IPC jitter while maintaining a fixed scrolling clock',()=>{
+ const clock=new PlaybackClock();const delay=playbackDelay(500);
+ for(let now=5000;now<6500;now+=10){
+  const cursor=clock.advance(now,delay);
+  assert.equal(now-cursor,1000);
+  // Samples arrive up to 200ms late; the plotted edge remains within observed data.
+  const latest=Math.floor((now-200)/500)*500;
+  assert.ok(cursor<=latest);
+ }
+});
+test('raster reanchoring preserves the exact on-screen x coordinate, including fractional pixels',()=>{
+ for(const dpr of [1,1.25,1.5,2])for(const rate of [250,500,1000,2000])for(const range of [30,60,300]){
+  const width=487.5,scale=width/(range*1000),pad=32;
+  const sample=9000,delay=playbackDelay(rate);
+  const a=scrollAnchor(10000-delay,scale,dpr);
+  for(let now=10000;now<22000;now+=16.6667){
+   const end=now-delay,b=scrollAnchor(end,scale,dpr);
+   const pixel=anchor=>pad+(sample-(anchor-range*1000))*scale+scrollOffset(end,anchor,scale,pad);
+   assert.ok(Math.abs(pixel(a)-pixel(b))<1e-9);
+   assert.ok(Math.abs(pixel(b)-(width+(sample-end)*scale))<1e-9);
+  }
+ }
 });

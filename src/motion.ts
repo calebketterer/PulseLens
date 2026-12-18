@@ -43,29 +43,26 @@ export function interpolate<T extends Timed>(items:readonly T[],time:number,get:
   return v+(w-v)*Math.max(0,Math.min(1,(time-a.t)/(b.t-a.t)));
 }
 
-/** Keep a small safety margin beyond one collection interval. When a sample
- * arrives late the clock waits for it rather than inventing data. */
-export function playbackDelay(interval:number,observed:number):number {
- return Math.max(interval,observed)*1.15+80;
-}
-
-/** Smoothly advance a delayed display clock, without moving backwards if
- * sampling cadence changes. The clock cannot move beyond measured data.
+/** At 1 sample/s the viewport is exactly one second behind real time.
+ * The clock never waits on missing data. Unobserved regions stay blank.
  */
+export function playbackDelay(interval:number):number {
+ return Math.min(1000,Math.max(0,interval)+500);
+}
+/** Align a cached graph raster to physical pixels without moving its world-space
+ * coordinates. The compositor translates at a continuous fractional-pixel rate. */
+export function scrollAnchor(time:number,scale:number,dpr:number):number {
+ return Math.floor(time*scale*dpr)/(scale*dpr);
+}
+export function scrollOffset(time:number,anchor:number,scale:number,pad:number):number {
+ return -pad-(time-anchor)*scale;
+}
 export class PlaybackClock {
-  private cursor:number|null=null;
-  private last:number|null=null;
-  reset(){this.cursor=null;this.last=null}
-  advance(now:number,latest:number,delay:number,earliest:number):number {
-    const target=Math.min(latest,Math.max(earliest,now-delay));
-    if(this.cursor===null||this.last===null||now-this.last>5000){
-      this.cursor=target;this.last=now;return target;
-    }
-    const dt=Math.max(0,now-this.last);
-    this.last=now;
-    // Correct buffer drift gradually (0.5–1.5x real time); never rewind.
-    const speed=Math.min(1.5,Math.max(0.5,1+(target-this.cursor-dt)/1000));
-    this.cursor=Math.max(this.cursor,Math.min(latest,this.cursor+dt*speed));
-    return this.cursor;
-  }
+ private cursor:number|null=null;
+ reset(){this.cursor=null}
+ advance(now:number,delay:number):number {
+  const target=now-delay;
+  this.cursor=this.cursor===null?target:Math.max(this.cursor,target);
+  return this.cursor;
+ }
 }

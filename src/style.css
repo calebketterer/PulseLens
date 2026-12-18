@@ -48,12 +48,75 @@ td.picked.trace-cpu{outline-style:solid}
 .inspector-name img,.generic-app-icon{width:32px;height:32px;flex:none;object-fit:contain;border-radius:5px}
 .generic-app-icon{display:grid;place-items:center;background:var(--bar);color:var(--muted);font-size:21px}
 .inspector-name h3{overflow-wrap:anywhere}
-:root[data-theme=solar]{color:#fff3df;background:#28140c;--bg:#28140c;--mid:#98501f;--bar:#82401d;--panel:#512a17;--border:#b86d36;--muted:#f0c69c;--cpu:#ff9a32;--gpu:#fff06a;--ram:#ffd04d;--disk:#ff7762}
-:root[data-theme=solar] #app{background:radial-gradient(ellipse at 28% 25%,#a85a27,#683619 48%,#28140c 95%)}
-:root[data-theme=solar] header,:root[data-theme=solar] footer{background:linear-gradient(180deg,#8e4820,#32190e)}
-:root[data-theme=midnight]{color:#eee7f9;background:#130f20;--bg:#130f20;--mid:#302645;--bar:#362b4a;--panel:#211831;--border:#52446b;--muted:#b8a8cc;--cpu:#b5a0ff;--gpu:#f396c8;--ram:#ffd38c;--disk:#8bcfef}
+:root[data-theme=solar]{color:#fff7df;background:#28200f;--bg:#28200f;--mid:#826021;--bar:#6b4b1c;--panel:#49371b;--border:#a8853e;--muted:#f4d995;--cpu:#ff9d30;--gpu:#ffec45;--ram:#fff4b0;--disk:#83e1cf}
+:root[data-theme=midnight]{color:#e7edff;background:#070b1b;--bg:#070b1b;--mid:#17284f;--bar:#1a2745;--panel:#101a32;--border:#35466b;--muted:#9caccd;--cpu:#678eff;--gpu:#b49aff;--ram:#f6cb83;--disk:#6fd5e8}
 :root[data-theme=glacier]{color:#eaf7ff;background:#070e18;--bg:#070e18;--mid:#172c43;--bar:#13243a;--panel:#0c1726;--border:#355572;--muted:#a0bed5;--cpu:#64edff;--gpu:#819dff;--ram:#edfaff;--disk:#74e3cb}
 
 .process-filters{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:4px 0 8px}.process-filters label{display:flex;align-items:center;gap:4px}.row-icon{display:inline-block;width:16px;height:16px;object-fit:contain;vertical-align:middle;margin-right:6px;border-radius:3px}.row-icon-placeholder{color:var(--muted);text-align:center;font-size:12px;line-height:16px}
 
 .filter-switch{display:flex;gap:4px;flex:none}.filter-switch button{font-size:10px;padding:7px 6px;white-space:nowrap}.filter-switch button[aria-pressed=true],#freeze[aria-pressed=true]{color:var(--cpu);border-color:var(--cpu);background:color-mix(in srgb,var(--cpu) 16%,var(--panel));box-shadow:inset 0 0 8px color-mix(in srgb,var(--cpu) 20%,transparent)}.process-tools{flex-wrap:wrap;justify-content:flex-end;max-width:100%;flex-shrink:1}.process-panel .panel-heading h2{flex:none}
+/* Application aggregates use the existing glass palette; children are visually
+   subordinate without adding columns or increasing the footer height. */
+.app-group td:first-child{font-weight:500}
+.app-group.expanded td{background:color-mix(in srgb,var(--bar) 50%,transparent)}
+.group-chevron{display:inline-block;width:12px;color:var(--muted);font-size:11px;vertical-align:middle}
+.group-count{display:inline-block;margin-left:6px;font-size:10px;font-weight:400;color:var(--muted);vertical-align:middle}
+tbody tr.app-child td:first-child{padding-left:26px;font-weight:400}
+.app-child td{color:color-mix(in srgb,var(--muted) 72%,currentColor)}
+.process-panel .panel-heading{flex-wrap:wrap}
+.process-panel .panel-heading h2{white-space:normal;flex:0 1 auto}
+.process-panel .panel-heading h2 #count{font-size:11px;color:var(--muted);font-weight:400}
+
+/* Compact toolbar and stable name / numeric columns at desktop and narrow sizes. */
+.process-panel{container-type:inline-size}
+.process-panel .panel-heading{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
+.process-panel .panel-heading h2{white-space:nowrap;flex:none;font-size:12px}
+.process-panel .process-tools{margin-left:auto;flex-wrap:nowrap;flex:none;gap:4px}
+.process-panel .process-tools button{padding-inline:5px}
+@container (max-width:345px){.overview .process-panel .panel-heading{flex-wrap:wrap}.overview .process-panel .process-tools{margin-left:0}}
+@container (max-width:515px){.processes .process-panel .panel-heading{flex-wrap:wrap}.processes .process-panel .process-tools{margin-left:0}}
+@container (max-width:410px){.processes .process-panel .process-tools{flex-wrap:wrap;justify-content:flex-start;flex:0 1 100%}}
+@container (max-width:275px){.overview .process-panel .process-tools{flex-wrap:wrap;justify-content:flex-start;flex:0 1 100%}}
+.overview .process-panel th:nth-child(1){width:52%}
+.overview .process-panel th:nth-child(2),.overview .process-panel th:nth-child(3){width:14%}
+.overview .process-panel th:nth-child(4){width:20%}
+.processes .process-panel th:nth-child(1){width:45%}
+.processes .process-panel th:nth-child(2),.processes .process-panel th:nth-child(3){width:13%}
+.processes .process-panel th:nth-child(4){width:19%}
+.processes .process-panel th:nth-child(5){width:10%}
+.process-panel td,.process-panel th{font-variant-numeric:tabular-nums;padding-right:7px}
+.process-panel td:first-child{padding-right:3px}
+.name-cell{display:flex;align-items:center;gap:4px;min-width:0}
+.name-cell .process-name{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.name-cell .group-count,.name-cell .own-mark{margin:0;flex:none}
+.name-cell .row-icon{flex:none;margin:0}
+.name-cell .group-chevron,.group-chevron-spacer{width:12px;flex:none}
+.name-cell .group-chevron{border:0;padding:0;background:none;box-shadow:none;line-height:17px;font-size:12px}
+.name-cell .group-chevron:hover{color:var(--cpu);box-shadow:none}
+tbody tr.app-child td:first-child{padding-left:24px}
+nav [data-tab=Settings]{width:auto;height:auto;font-size:20px;line-height:1;padding:3px 7px}
+:root[data-theme=abyss]{color:#f1f2f4;background:#000000;--bg:#000000;--mid:#101114;--bar:#151619;--panel:#08090b;--border:#2d3035;--muted:#969aa3;--cpu:#54f5cd;--gpu:#98a3ff;--ram:#ffd16e;--disk:#ff739d}
+:root[data-theme=amethyst]{color:#f3e7ff;background:#160e22;--bg:#160e22;--mid:#42275b;--bar:#49305f;--panel:#281a3b;--border:#695181;--muted:#c2afd9;--cpu:#d6a0ff;--gpu:#82dbff;--ram:#f9ce8d;--disk:#fb8ecb}
+:root[data-theme=rose]{color:#fffafa;background:#300a12;--bg:#300a12;--mid:#8b203b;--bar:#66152b;--panel:#481021;--border:#a44d64;--muted:#f0d5d9;--cpu:#ff6578;--gpu:#ffffff;--ram:#ffc18f;--disk:#c5edf0}
+/* Use a predictable compact numeric column even when values have different lengths. */
+.process-panel td:not(:first-child),.process-panel th:not(:first-child){padding-left:2px;padding-right:6px}
+
+:root[data-theme=rose] .gauge>span,:root[data-theme=rose] nav button.active,:root[data-theme=rose] .usage-switch button.active{color:#ffffff}
+:root[data-theme=rose] button:hover:not(.window-controls button){box-shadow:inset 0 0 12px #ff405d30;border-color:#f5cdd2}
+:root[data-theme=midnight] .gauge>span,:root[data-theme=midnight] nav button.active,:root[data-theme=midnight] .usage-switch button.active{color:#e7edff}
+:root[data-theme=midnight] button:hover:not(.window-controls button){box-shadow:inset 0 0 12px #849cff30;border-color:#6d85c5}
+:root[data-theme=abyss] #app{background:radial-gradient(ellipse at 28% 35%,#101114 0%,#050506 48%,#000000 90%)}
+:root[data-theme=abyss] .gauge>span,:root[data-theme=abyss] nav button.active,:root[data-theme=abyss] .usage-switch button.active{color:#f1f2f4}
+:root[data-theme=abyss] button:hover:not(.window-controls button){box-shadow:inset 0 0 10px #ffffff15;border-color:#747882}
+/* Solar Flare uses the common glass layout, with warm accent colors only. */
+:root[data-theme=solar] .gauge>span,:root[data-theme=solar] nav button.active,:root[data-theme=solar] .usage-switch button.active{color:#fff1d9}
+:root[data-theme=solar] button:hover:not(.window-controls button){box-shadow:inset 0 0 12px #ffb64c25;border-color:#db9c53}
+
+:root[data-theme=emerald]{color:#effff5;background:#09281c;--bg:#09281c;--mid:#176d48;--bar:#1b593d;--panel:#103e2c;--border:#358861;--muted:#abd9bd;--cpu:#37f28b;--gpu:#b8f581;--ram:#f4cd6c;--disk:#65e7d2}
+/* The grid is static; the curves translate in a separate clipped layer. */
+.graph .chart-stage{position:relative;flex:1;height:0;min-height:90px;min-width:0;overflow:hidden}
+.graph .chart-stage canvas{position:absolute;top:0;left:0;min-height:0;flex:none}
+.graph .chart-stage #chart{width:100%;height:100%}
+.chart-viewport{position:absolute;inset:12px 12px 28px 38px;overflow:hidden;pointer-events:none}
+.chart-strip{position:absolute;left:0;top:0;will-change:transform;transform:translate3d(0,0,0)}
+.graph .chart-strip canvas{display:block;max-width:none;max-height:none}
